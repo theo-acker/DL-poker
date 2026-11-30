@@ -52,4 +52,15 @@ document.getElementById('setup').addEventListener('submit', (e) => {
   apply(() => api.newGame({ bots }));
 });
 
+// ---- Style des cartes : menu + mémorisation ----
+const cardsSelect = document.getElementById('setup-cards');
+let savedCards = 'modern';
+try { savedCards = localStorage.getItem('cardStyle') || 'modern'; } catch (e) { /* stockage indisponible */ }
+cardsSelect.value = savedCards;
+document.body.dataset.cards = cardsSelect.value;
+cardsSelect.addEventListener('change', () => {
+  document.body.dataset.cards = cardsSelect.value;
+  try { localStorage.setItem('cardStyle', cardsSelect.value); } catch (e) { /* ignoré */ }
+});
+
 apply(api.state);
