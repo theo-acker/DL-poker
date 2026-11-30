@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.spyproject/
+.idea/
+.vscode/
+# logs de mains et datasets générés
+data/hands/*.jsonl
+data/datasets/
+# modèles entraînés (volumineux) : partagez-les via une Release GitHub si besoin
+models/*
+!models/.gitkeep
