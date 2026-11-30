@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/hands/
+models/*.joblib
+.pytest_cache/
