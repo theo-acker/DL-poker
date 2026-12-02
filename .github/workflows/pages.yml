@@ -1,0 +1,46 @@
+# Publie chaque version du jeu (V1, V2, V2.1, ...) sur GitHub Pages :
+#   https://theo-acker.github.io/DL-poker/<version>/
+# Réglage à faire une seule fois : Settings > Pages > Source = « GitHub Actions ».
+# Une nouvelle version = un nouveau dossier V<n> contenant APP/static, engine/, Bot/ : rien d'autre à faire.
+name: Publier les versions
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Construire chaque version
+        run: |
+          mkdir -p site
+          {
+            echo '<!doctype html><meta charset="utf-8"><title>DL-poker</title>'
+            echo '<style>body{font:16px system-ui;background:#0e1014;color:#e8e8ea;max-width:480px;margin:60px auto}a{color:#d9b46c;display:block;margin:10px 0}</style>'
+            echo '<h1>♠ DL-poker</h1><p>Choisir une version :</p>'
+          } > site/index.html
+          for v in $(ls -d V*/ | tr -d / | sort -V -r); do
+            if [ -d "$v/APP/static" ] && [ -d "$v/engine" ]; then
+              python3 tools/build_web.py "$v" "site/$v"
+              echo "<a href=\"./$v/\">$v</a>" >> site/index.html
+            fi
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
