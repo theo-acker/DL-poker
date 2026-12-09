@@ -51,6 +51,7 @@ export function createControls(root, handlers) {
   function update(newState, locked = false) {
     state = newState;
     el.error.textContent = '';
+    root.classList.toggle('is-locked', locked);
     root.classList.toggle('mode-next', state.waiting_for === 'next_hand');
     root.classList.toggle('mode-wait', state.waiting_for === 'bot');
     const l = legal();

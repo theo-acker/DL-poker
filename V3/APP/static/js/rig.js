@@ -308,36 +308,90 @@ export function makeHumanHand(parent, side, skin, sleeve) {
 /* ------------------------------------------------------------ cartes */
 export const CARD_W = 54, CARD_H = 78;
 
-function cardBackArt() {
-  return `<rect x="${-CARD_W / 2}" y="${-CARD_H / 2}" width="${CARD_W}" height="${CARD_H}" rx="6" fill="#f4f1ea" stroke="#15110e" stroke-width="1.4"/>` +
-    `<rect x="-22" y="-34" width="44" height="68" rx="3.5" fill="#7d1d2b"/>` +
-    `<rect x="-22" y="-34" width="44" height="68" rx="3.5" fill="none" stroke="#e6c27a" stroke-width="1.2" opacity=".85"/>` +
-    `<path d="M0,-16 L11,0 L0,16 L-11,0 Z" fill="none" stroke="#e6c27a" stroke-width="1.4" opacity=".8"/>`;
+/* ##########################################################################
+   ##  THÈMES DE CARTES — les quatre skins de la V2.1, portés en SVG.      ##
+   ##  Pour en ajouter un : copier un bloc, lui donner un nom, et ajouter  ##
+   ##  l'option dans le menu « Paramètres » de index.html.                 ##
+   ########################################################################## */
+export const CARD_THEMES = {
+  modern:   { label: 'Moderne',   face: '#f6f4ef', ink: '#15110e', edge: '#15110e', r: 6, bw: 2.5,
+              border: '#e9e6df', back: 'stripes', c1: '#39404d', c2: '#2b313b', motif: '#aab3c2',
+              black: '#1c1e23', red: '#b3263a' },
+  classic:  { label: 'Classique', face: '#ffffff', ink: '#15110e', edge: '#15110e', r: 6, bw: 3,
+              border: '#ffffff', back: 'stripes', c1: '#b3262f', c2: '#9c1f28', motif: '#f0d7d9',
+              black: '#1c1e23', red: '#c4323c' },
+  bordeaux: { label: 'Bordeaux',  face: '#f7efe1', ink: '#2a1a12', edge: '#2a1a12', r: 6, bw: 3,
+              border: '#d9b46c', back: 'radial', c1: '#8a2a3a', c2: '#5e1623', motif: '#d9b46c',
+              black: '#241a14', red: '#9c2434' },
+  minimal:  { label: 'Minimal',   face: '#fafafa', ink: '#2b2b2b', edge: '#cfcfcf', r: 4, bw: 0,
+              border: null, back: 'solid', c1: '#3a4150', c2: '#3a4150', motif: null,
+              black: '#2b2b2b', red: '#c0392b' },
+};
+
+let THEME = 'modern';
+const CARD_REG = [];
+export const cardThemeName = () => THEME;
+/** Change le thème et redessine toutes les cartes déjà créées. */
+export function setCardTheme(name) {
+  if (!CARD_THEMES[name] || name === THEME) return;
+  THEME = name;
+  CARD_REG.forEach((c) => c.redraw());
 }
-const SUITS = { s: ['♠', '#15110e'], c: ['♣', '#15110e'], h: ['♥', '#b3263a'], d: ['♦', '#b3263a'] };
-function cardFaceArt(rank, suit) {
-  const [sym, col] = SUITS[suit];
-  return `<rect x="${-CARD_W / 2}" y="${-CARD_H / 2}" width="${CARD_W}" height="${CARD_H}" rx="6" fill="#f7f5ef" stroke="#15110e" stroke-width="1.4"/>` +
-    `<text x="-19" y="-20" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${col}" text-anchor="middle">${rank}</text>` +
-    `<text x="-20" y="-5" font-family="Georgia,serif" font-size="14" fill="${col}" text-anchor="middle">${sym}</text>` +
-    `<text x="0" y="22" font-family="Georgia,serif" font-size="40" fill="${col}" text-anchor="middle">${sym}</text>`;
+
+function backPaint(key) {
+  const t = CARD_THEMES[key], k = 'cb' + key;
+  if (cache[k]) return cache[k];
+  if (t.back === 'solid') return cache[k] = t.c1;
+  const i = nid('cb');
+  if (t.back === 'stripes') {
+    def(`<pattern id="${i}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">`
+      + `<rect width="10" height="10" fill="${t.c2}"/><rect width="5" height="10" fill="${t.c1}"/></pattern>`);
+  } else {
+    def(`<radialGradient id="${i}"><stop offset="0" stop-color="${t.c1}"/><stop offset=".33" stop-color="${t.c1}"/>`
+      + `<stop offset=".34" stop-color="${t.c2}"/><stop offset="1" stop-color="${t.c2}"/></radialGradient>`);
+  }
+  return cache[k] = `url(#${i})`;
+}
+
+function cardBackArt(key) {
+  const t = CARD_THEMES[key], W = CARD_W, H = CARD_H;
+  let o = `<rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="${t.r}" fill="${t.border || t.c1}" stroke="${t.edge}" stroke-width="1.2"/>`;
+  const m = t.bw + 1, iw = W - 2 * m, ih = H - 2 * m;
+  o += `<rect x="${-iw / 2}" y="${-ih / 2}" width="${iw}" height="${ih}" rx="${Math.max(2, t.r - 2)}" fill="${backPaint(key)}"/>`;
+  if (t.motif) o += `<path d="M0,-16 L11,0 L0,16 L-11,0 Z" fill="none" stroke="${t.motif}" stroke-width="1.4" opacity=".85"/>`;
+  return o;
+}
+
+const SUITS = { s: ['♠', 'black'], c: ['♣', 'black'], h: ['♥', 'red'], d: ['♦', 'red'] };
+function cardFaceArt(rank, suit, key) {
+  const t = CARD_THEMES[key], [sym, tone] = SUITS[suit], col = t[tone];
+  return `<rect x="${-CARD_W / 2}" y="${-CARD_H / 2}" width="${CARD_W}" height="${CARD_H}" rx="${t.r}" fill="${t.face}" stroke="${t.edge}" stroke-width="1.4"/>`
+    + `<text x="-19" y="-20" font-family="Georgia,serif" font-size="18" font-weight="700" fill="${col}" text-anchor="middle">${rank}</text>`
+    + `<text x="-19" y="-5" font-family="Georgia,serif" font-size="14" fill="${col}" text-anchor="middle">${sym}</text>`
+    + `<text x="0" y="22" font-family="Georgia,serif" font-size="40" fill="${col}" text-anchor="middle">${sym}</text>`;
 }
 
 export function makeCard(parent, rank, suit) {
   const node = g(parent);
   const art = g(node);
   const back = g(art), face = g(art);
-  back.innerHTML = cardBackArt(); face.innerHTML = cardFaceArt(rank, suit);
   face.style.display = 'none';
   let cur = rank + suit;
+  const redraw = () => {
+    back.innerHTML = cardBackArt(THEME);
+    const r = cur[0] === 'T' ? '10' : cur[0];
+    face.innerHTML = cardFaceArt(r, cur[1], THEME);
+  };
+  redraw();
+  CARD_REG.push({ redraw });
   return {
     node,
-    /** change la figure portée par la carte ; \"As\" -> As de pique */
+    /** change la figure portée par la carte ; "As" -> As de pique */
     setFace(code) {
       if (!code || code === cur) return;
       cur = code;
       const r = code[0] === 'T' ? '10' : code[0];
-      face.innerHTML = cardFaceArt(r, code[1]);
+      face.innerHTML = cardFaceArt(r, code[1], THEME);
     },
     /** pos : centre 3D · spin : rotation à plat (°) · tilt : 0 = posée à plat, +90 = dressée.
      *  U = direction « droite » du dessin, V = direction « bas » du dessin. */

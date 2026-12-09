@@ -15,32 +15,32 @@
       <span class="brand-meta" id="meta">Hold'em No-Limit</span>
     </div>
     <div class="session-stats" id="session-stats" aria-live="polite"></div>
-    <div class="setup">
-      <details class="settings" id="settings">
-        <summary class="btn btn-ghost">Paramètres de la partie</summary>
-        <form class="settings-panel" id="setup">
-          <label>Vitesse
-            <select id="setup-speed">
-              <option value="slow">Lente</option>
-              <option value="normal" selected>Normale</option>
-            </select>
-          </label>
-          <p class="note">Table fixe : vous et deux robots.</p>
-          <button type="submit" class="btn btn-ghost">Nouvelle partie</button>
-        </form>
-      </details>
-    </div>
+    <details class="settings" id="settings">
+      <summary class="btn btn-ghost">Paramètres de la partie</summary>
+      <form class="settings-panel" id="setup">
+        <label>Vitesse
+          <select id="setup-speed">
+            <option value="slow">Lente</option>
+            <option value="normal" selected>Normale</option>
+          </select>
+        </label>
+        <label>Cartes
+          <select id="setup-cards">
+            <option value="modern" selected>Moderne</option>
+            <option value="classic">Classique</option>
+            <option value="bordeaux">Bordeaux</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-ghost">Nouvelle partie</button>
+      </form>
+    </details>
   </header>
 
   <main class="layout">
-    <section class="panel log-panel" aria-label="Historique de la main">
-      <h2>Historique <span id="hand-id"></span></h2>
-      <ol class="log" id="log"></ol>
-      <div class="result" id="result" aria-live="polite"></div>
-    </section>
-
     <section class="stage">
-      <svg id="stage" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg"
+      <svg id="stage" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet"
+           xmlns="http://www.w3.org/2000/svg"
            aria-label="Table de poker : deux robots et vos mains">
         <defs>
           <linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1">
@@ -65,13 +65,27 @@
         <rect width="1000" height="720" fill="url(#vigg)" pointer-events="none"/>
       </svg>
 
-      <div class="controls" id="controls" aria-label="Vos actions">
-        <div class="hand-strip">
-          <span class="hand-label">Votre main</span>
-          <span class="hole" id="hole"></span>
-          <button type="button" class="btn btn-ghost btn-peek" id="btn-peek">Voir mes cartes <kbd>V</kbd></button>
-          <span class="controls-status" id="controls-status"></span>
+      <aside class="log-panel" id="log-panel" aria-label="Historique de la main">
+        <button type="button" class="log-head" id="log-toggle" aria-expanded="true">
+          <span>Historique <span id="hand-id"></span></span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="log-body">
+          <ol class="log" id="log"></ol>
+          <div class="result" id="result" aria-live="polite"></div>
         </div>
+      </aside>
+    </section>
+
+    <div class="controls" id="controls" aria-label="Vos actions">
+      <div class="row row-top">
+        <span class="hand-label">Votre main</span>
+        <span class="hole" id="hole"></span>
+        <button type="button" class="btn btn-ghost btn-peek" id="btn-peek">Voir mes cartes <kbd>V</kbd></button>
+        <span class="controls-status" id="controls-status"></span>
+        <span class="error" id="error" role="alert"></span>
+      </div>
+      <div class="row row-bottom">
         <div class="sizing" id="sizing">
           <div class="presets">
             <button type="button" class="chip-btn" data-preset="0.5">½ pot</button>
@@ -90,9 +104,8 @@
           <button type="button" class="btn btn-raise" id="btn-raise">Relancer <kbd>R</kbd></button>
           <button type="button" class="btn btn-next" id="btn-next">Main suivante <kbd>Espace</kbd></button>
         </div>
-        <div class="error" id="error" role="alert"></div>
       </div>
-    </section>
+    </div>
   </main>
 
   <script type="module" src="/static/js/main.js"></script>

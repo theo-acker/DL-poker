@@ -5,6 +5,7 @@
    le bot suivant. C'est ce qui garde le geste et le coup toujours en phase.
    ===================================================================== */
 import { api } from './api.js';
+import { setCardTheme } from './rig.js';
 import { Table } from './table.js';
 import { createDirector } from './director.js';
 import { createControls } from './controls.js';
@@ -35,6 +36,34 @@ speedSelect.addEventListener('change', () => {
 try {
   const saved = localStorage.getItem('speed');
   if (saved && SPEEDS[saved]) { speedSelect.value = saved; speed = SPEEDS[saved]; table.speed = speed.anim; }
+} catch (e) { /* stockage indisponible */ }
+
+/* Thème de cartes : les quatre skins de la V2.1, appliqués partout
+   (board, cartes en main, posées, jetées) et mémorisés. */
+const cardSelect = document.getElementById('setup-cards');
+function applyCards(name) {
+  setCardTheme(name);
+  try { localStorage.setItem('cards', name); } catch (e) { /* stockage indisponible */ }
+}
+cardSelect.addEventListener('change', () => applyCards(cardSelect.value));
+try {
+  const saved = localStorage.getItem('cards');
+  if (saved) { cardSelect.value = saved; setCardTheme(saved); }
+} catch (e) { /* stockage indisponible */ }
+
+/* Historique repliable */
+const logPanel = document.getElementById('log-panel');
+const logToggle = document.getElementById('log-toggle');
+logToggle.addEventListener('click', () => {
+  const closed = logPanel.classList.toggle('is-closed');
+  logToggle.setAttribute('aria-expanded', String(!closed));
+  try { localStorage.setItem('log', closed ? 'closed' : 'open'); } catch (e) { /* stockage indisponible */ }
+});
+try {
+  if (localStorage.getItem('log') === 'closed') {
+    logPanel.classList.add('is-closed');
+    logToggle.setAttribute('aria-expanded', 'false');
+  }
 } catch (e) { /* stockage indisponible */ }
 
 let busy = false;

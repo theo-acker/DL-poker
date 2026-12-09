@@ -1,6 +1,9 @@
 /* =====================================================================
    DL-poker V3 — habillage. La table elle-même est dessinée en SVG par
    table.js ; ce fichier n'habille que ce qu'il y a autour.
+   Règle de mise en page : tout tient dans la fenêtre, jamais de scroll.
+   La table est le seul élément élastique ; elle se réduit si la fenêtre
+   est basse, pour que la barre d'action reste toujours visible.
    ===================================================================== */
 :root{
   --bg:#0e1013; --bg2:#14171c; --panel:rgba(20,23,29,.94); --line:#262b33;
@@ -8,46 +11,45 @@
   --green:#2f7d4f; --red:#b3263a;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0; height:100%}
 body{
   background:radial-gradient(ellipse at 50% 0%,var(--bg2),var(--bg) 70%);
-  color:var(--text); font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-  display:flex; flex-direction:column; min-height:100%;
+  color:var(--text); font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  display:flex; flex-direction:column; height:100vh; overflow:hidden;
 }
 
 /* ------------------------------------------------------------- en-tête */
 .topbar{
-  display:flex; align-items:center; gap:18px; flex-wrap:wrap;
-  padding:10px 20px; border-bottom:1px solid var(--line); background:var(--panel);
+  flex:none; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:7px 18px; border-bottom:1px solid var(--line); background:var(--panel);
 }
 .brand{display:flex; align-items:baseline; gap:8px}
-.brand-mark{color:var(--accent); font-size:17px}
-.brand-name{font:600 16px/1 Georgia,serif; letter-spacing:.01em}
+.brand-mark{color:var(--accent); font-size:16px}
+.brand-name{font:600 15px/1 Georgia,serif}
 .brand-meta{color:var(--muted); font-size:12px}
 .session-stats{display:flex; gap:14px; margin-left:auto; font-size:12.5px; color:var(--muted)}
 .session-stats b{color:var(--text); font-weight:600}
 .session-stats b.pos{color:#6fcf97}
 .session-stats b.neg{color:#e07a7a}
-.setup{position:relative}
+.settings{position:relative}
+.settings summary{list-style:none; cursor:pointer}
+.settings summary::-webkit-details-marker{display:none}
 .settings-panel{
-  position:absolute; right:0; top:calc(100% + 8px); z-index:20;
-  display:flex; flex-direction:column; gap:10px; min-width:210px;
+  position:absolute; right:0; top:calc(100% + 8px); z-index:40;
+  display:flex; flex-direction:column; gap:10px; min-width:200px;
   padding:14px; border:1px solid var(--line); border-radius:10px;
   background:#171a20; box-shadow:0 18px 40px rgba(0,0,0,.5);
 }
-.settings-panel .note{margin:0; color:var(--muted); font-size:12px}
-.settings summary{list-style:none; cursor:pointer}
-.settings summary::-webkit-details-marker{display:none}
 label{display:flex; flex-direction:column; gap:5px; font-size:11.5px; color:var(--muted)}
 
 /* ------------------------------------------------------------- boutons */
 button,select,input{font:inherit; color:var(--text)}
 .btn,select{
   background:#1b1f26; border:1px solid var(--line); border-radius:8px;
-  padding:7px 12px; cursor:pointer; font-size:13px;
+  padding:6px 11px; cursor:pointer; font-size:13px;
 }
 .btn:hover:not(:disabled),select:hover{border-color:#3a414c; background:#222731}
-.btn:disabled{opacity:.38; cursor:default}
+.btn:disabled{opacity:.36; cursor:default}
 .btn-fold{border-color:#4a2a2e}
 .btn-call{border-color:#2a4a3a}
 .btn-raise{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600}
@@ -58,27 +60,16 @@ kbd{
   border:1px solid var(--line); border-radius:4px; padding:1px 4px; margin-left:5px;
 }
 
-/* ------------------------------------------------------------- mise en page */
-.layout{flex:1; display:grid; grid-template-columns:272px minmax(0,1fr); gap:14px; padding:14px 18px 18px}
-@media (max-width:980px){ .layout{grid-template-columns:1fr} .log-panel{order:2} }
-
-.panel{border:1px solid var(--line); border-radius:12px; background:var(--panel)}
-.log-panel{display:flex; flex-direction:column; padding:12px 14px; min-height:0}
-.log-panel h2{margin:0 0 8px; font:600 11px/1 system-ui; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
-.log-panel h2 span{font-weight:400; text-transform:none; letter-spacing:0}
-.log{flex:1; list-style:none; margin:0; padding:0 4px 0 0; overflow:auto; font-size:12.5px; line-height:1.65}
-.log li{color:#c3c8d2; padding:1px 0}
-.log li.street{
-  margin-top:8px; color:var(--accent); font-weight:600; font-size:11px;
-  letter-spacing:.07em; text-transform:uppercase;
-}
-.log li.win{color:#6fcf97}
-.log .who{color:var(--text); font-weight:600}
-.result{margin-top:8px; padding-top:8px; border-top:1px solid var(--line); font-size:12.5px; color:#6fcf97; min-height:18px}
-
 /* ------------------------------------------------------------- scène */
-.stage{display:flex; flex-direction:column; gap:12px; min-width:0}
-#stage{width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line)}
+.layout{
+  flex:1; min-height:0; display:flex; flex-direction:column;
+  gap:10px; padding:10px 16px 12px;
+}
+.stage{position:relative; flex:1; min-height:0; display:flex}
+#stage{
+  flex:1; min-height:0; width:100%; height:100%;
+  border-radius:12px; border:1px solid var(--line); background:#0c0e11;
+}
 #stage text{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 .plate .nm{font-size:12.5px; font-weight:600; fill:#dfe3ea}
 .plate .st{font-size:12px; fill:#9097a3}
@@ -88,41 +79,93 @@ kbd{
 .pot-amount{font-size:13px; font-weight:600; fill:#e4e7ec}
 .bet-amount{font-size:11.5px; fill:#c9ceda}
 
+/* ----------- historique : petit cadre posé en bas à gauche de la table */
+.log-panel{
+  position:absolute; left:10px; bottom:10px; z-index:10;
+  width:232px; max-height:min(46%,230px);
+  display:flex; flex-direction:column;
+  border:1px solid var(--line); border-radius:10px;
+  background:rgba(14,16,19,.9); backdrop-filter:blur(3px);
+}
+.log-head{
+  flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  width:100%; background:none; border:0; cursor:pointer; padding:8px 11px;
+  font:600 10.5px/1.2 system-ui; letter-spacing:.09em; text-transform:uppercase; color:var(--muted);
+}
+.log-head span span{font-weight:400; text-transform:none; letter-spacing:0}
+.log-head .chevron{transition:transform .18s}
+.log-panel.is-closed .chevron{transform:rotate(-90deg)}
+.log-panel.is-closed .log-body{display:none}
+.log-body{min-height:0; display:flex; flex-direction:column; padding:0 11px 10px}
+.log{flex:1; list-style:none; margin:0; padding:0 4px 0 0; overflow:auto; font-size:12px; line-height:1.55}
+.log li{color:#c3c8d2}
+.log li.street{
+  margin-top:6px; color:var(--accent); font-weight:600; font-size:10.5px;
+  letter-spacing:.07em; text-transform:uppercase;
+}
+.log li.win{color:#6fcf97}
+.log .who{color:var(--text); font-weight:600}
+.result{margin-top:7px; padding-top:7px; border-top:1px solid var(--line); font-size:12px; color:#6fcf97}
+.result:empty{display:none}
+
 /* ------------------------------------------------------------- actions */
 .controls{
-  border:1px solid var(--line); border-radius:12px; background:var(--panel);
-  padding:12px 14px; display:flex; flex-direction:column; gap:10px;
+  flex:none; border:1px solid var(--line); border-radius:12px; background:var(--panel);
+  padding:9px 12px; display:flex; flex-direction:column; gap:8px;
 }
-.hand-strip{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
-.hand-label{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+.row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.row-bottom{gap:16px}
+.hand-label{font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
 .hole{display:inline-flex; gap:5px}
 .mini{
-  display:inline-flex; align-items:center; gap:2px; min-width:34px; justify-content:center;
-  background:#f4f1ea; color:#15110e; border-radius:5px; padding:3px 6px;
+  display:inline-flex; align-items:center; gap:2px; min-width:33px; justify-content:center;
+  background:#f4f1ea; color:#15110e; border-radius:5px; padding:2px 6px;
   font:600 13px/1 Georgia,serif;
 }
 .mini.back{background:#7d1d2b}
 .mini.s-h,.mini.s-d{color:var(--red)}
-.controls-status{margin-left:auto; font-size:12.5px; color:var(--muted)}
+.controls-status{margin-left:auto; font-size:12.5px; color:var(--muted); text-align:right}
 .controls-status b{color:var(--text)}
-.sizing{display:flex; gap:14px; align-items:center; flex-wrap:wrap}
-.presets{display:flex; gap:6px}
+.controls.is-locked .controls-status::after{
+  content:'·'; margin-left:8px; color:var(--accent);
+  animation:blink 1s steps(2,start) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.sizing{display:flex; gap:12px; align-items:center; flex:1; min-width:300px}
+.presets{display:flex; gap:5px}
 .chip-btn{
   background:#1b1f26; border:1px solid var(--line); border-radius:999px;
-  padding:5px 11px; font-size:12px; cursor:pointer;
+  padding:4px 10px; font-size:12px; cursor:pointer;
 }
 .chip-btn:hover:not(:disabled){border-color:#3a414c}
-.chip-btn:disabled{opacity:.38; cursor:default}
-.slider-row{display:flex; gap:10px; align-items:center; flex:1; min-width:220px}
-#raise-slider{flex:1; accent-color:var(--accent)}
+.chip-btn:disabled{opacity:.36; cursor:default}
+.slider-row{display:flex; gap:9px; align-items:center; flex:1; min-width:150px}
+#raise-slider{flex:1; accent-color:var(--accent); min-width:90px}
 #raise-input{
-  width:106px; background:#14171c; border:1px solid var(--line);
-  border-radius:8px; padding:6px 9px; text-align:right;
+  width:98px; background:#14171c; border:1px solid var(--line);
+  border-radius:8px; padding:5px 9px; text-align:right;
 }
-.actions{display:flex; gap:8px; flex-wrap:wrap}
-.actions .btn{flex:1; min-width:140px; text-align:center}
+.actions{display:flex; gap:8px; flex:1; min-width:360px}
+.actions .btn{flex:1; text-align:center; white-space:nowrap}
 .controls.mode-next .sizing,.controls.mode-next .actions .btn-fold,
 .controls.mode-next .actions .btn-call,.controls.mode-next .actions .btn-raise{display:none}
 .controls:not(.mode-next) .btn-next{display:none}
 .controls.no-raise .sizing{opacity:.4}
-.error{min-height:16px; color:#e07a7a; font-size:12.5px}
+.error{color:#e07a7a; font-size:12.5px}
+.error:empty{display:none}
+
+/* ------------------------------------------------------------- écrans courts */
+@media (max-height:720px){
+  .topbar{padding:5px 16px}
+  .layout{padding:8px 12px 10px; gap:8px}
+  .controls{padding:7px 10px; gap:6px}
+  .log-panel{width:208px; max-height:min(42%,180px)}
+  .log{font-size:11.5px}
+}
+/* ------------------------------------------------------------- écrans étroits */
+@media (max-width:900px){
+  body{height:auto; overflow:auto}
+  .log-panel{position:static; width:auto; max-height:170px; margin-top:10px}
+  .stage{flex-direction:column}
+  .actions,.sizing{min-width:0; flex-wrap:wrap}
+}

@@ -10,13 +10,37 @@ en perspective 3/4, avec deux robots animés et les mains du joueur.
 |---|---|---|
 | Table | plan CSS incliné + calque plat | scène SVG, petit moteur 3D projeté |
 | Joueurs | 2 à 5 bots | **table fixe : vous et deux robots** |
-| Réglages | nombre de bots, type, vitesse (3 crans), skin de cartes | **vitesse seule, deux crans** |
+| Réglages | nombre de bots, type, vitesse (3 crans), skin de cartes | **vitesse (2 crans) et skin de cartes**, dans le menu |
 | Cartes du joueur | toujours visibles sur la table | posées face cachée ; bouton « Voir mes cartes » |
 | Jetons | non représentés | piles réelles manipulées par les mains |
 
 Le moteur (`engine/`), les bots (`Bot/`), l'API (`APP/server.py`) et la session
 (`APP/session.py`) sont ceux de la V2.1, à deux détails près : la table est
 fixée à trois joueurs et les deux bots s'appellent Rouille et Chrome.
+
+## Mise en page : tout tient dans la fenêtre
+
+`body` est en `height:100vh; overflow:hidden`. L'en-tête et la barre d'action ont
+une hauteur libre (`flex:none`) ; **la table est le seul élément élastique** :
+le `<svg>` est en `flex:1; min-height:0` avec `preserveAspectRatio="xMidYMid meet"`,
+donc il se réduit tout seul sur un écran bas au lieu de pousser la barre d'action
+hors de l'écran. Vérifié sur 1280×720, 1366×768 et 1920×1080 : aucun scroll, et
+le bouton d'action est toujours dans la fenêtre.
+
+L'historique est un **petit cadre posé en bas à gauche**, par-dessus la marge
+laissée libre par la table. Il se replie d'un clic sur son titre, et l'état est
+mémorisé.
+
+## Les thèmes de cartes
+
+Les quatre skins de la V2.1 (Moderne, Classique, Bordeaux, Minimal) sont portés
+en SVG dans `rig.js` (`CARD_THEMES`). Chaque carte créée s'inscrit dans un
+registre ; `setCardTheme(nom)` change le thème et redessine **toutes** les cartes
+d'un coup — board, cartes en main, posées, jetées au muck. Le choix est dans le
+menu « Paramètres » et mémorisé dans le navigateur.
+
+Pour ajouter un thème : copier un bloc de `CARD_THEMES`, lui donner un nom, et
+ajouter l'option dans le `<select id="setup-cards">` de `index.html`.
 
 ## Les fichiers du front
 
